@@ -13,4 +13,4 @@ jobs:
     permissions:
       contents: write # stores the attestations in git notes
       id-token: write
-    uses: slsa-framework/actions/.github/workflows/compute_slsa_source.yml@3efdf6f2112b1170cb369442620788752df11bca # v0.2.0
+    uses: slsa-framework/actions/.github/workflows/compute_slsa_source.yml@319b4deaa17afa912337a6f797b78fbe611eaf0a # v0.2.3
