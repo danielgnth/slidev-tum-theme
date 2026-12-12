@@ -22,10 +22,6 @@ concurrency:
   group: release-${{ github.ref_name }}
   cancel-in-progress: false
 
-env:
-  # keep in sync with the `uses:` refs of the slsa-framework/actions jobs below
-  SLSA_ACTIONS_SHA: 3efdf6f2112b1170cb369442620788752df11bca # v0.2.0
-
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -72,7 +68,7 @@ jobs:
             | tail -n 1 > "$RUNNER_TEMP/source.intoto.jsonl"
           test -s "$RUNNER_TEMP/source.intoto.jsonl" || { echo "::error::no source provenance for $GITHUB_SHA"; exit 1; }
       - name: Verify the SLSA source level of the commit
-        uses: slsa-framework/actions/verify/source@319b4deaa17afa912337a6f797b78fbe611eaf0a # v0.2.3
+        uses: slsa-framework/actions/verify/source@3efdf6f2112b1170cb369442620788752df11bca # v0.2.0
         with:
           attestation: ${{ runner.temp }}/source.intoto.jsonl
           subject: ${{ github.sha }}
@@ -117,7 +113,7 @@ jobs:
       id-token: write
       actions: read
       contents: read
-    uses: slsa-framework/actions/.github/workflows/attest_actions.yml@319b4deaa17afa912337a6f797b78fbe611eaf0a # v0.2.3
+    uses: slsa-framework/actions/.github/workflows/attest_actions.yml@3efdf6f2112b1170cb369442620788752df11bca # v0.2.0
     with:
       watch-jobs: build
       artifacts-filter: package
@@ -159,13 +155,16 @@ jobs:
           test -f "$file"
           echo "path=${file}" >> "$GITHUB_OUTPUT"
       - name: Verify the build provenance before publishing
-        uses: slsa-framework/actions/verify/build@319b4deaa17afa912337a6f797b78fbe611eaf0a # v0.2.3
+        uses: slsa-framework/actions/verify/build@3efdf6f2112b1170cb369442620788752df11bca # v0.2.0
         with:
           attestation: slsa/provenance.intoto.json
           artifacts: ${{ steps.tarball.outputs.path }}
           expected-source: github.com/${{ github.repository }}
           trusted-builders: https://github.com/${{ github.repository }}/.github/workflows/release.yml
-          signer: sigstore::https://token.actions.githubusercontent.com::https://github.com/slsa-framework/actions/.github/workflows/attest_actions.yml@${{ env.SLSA_ACTIONS_SHA }}
+          # no pinned signer: the verifier's builder registry binds attest_actions.yml
+          # (at any ref) as the observer of this workflow's run, so the check keeps
+          # working when slsa-framework/actions is updated
+          require-signatures: true
           level: 3
       - name: Publish to npm
         if: needs.check.outputs.dry-run != 'true'

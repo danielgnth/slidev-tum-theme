@@ -24,6 +24,13 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      # From v0.2.2 the source provenance (sourcetool >= 0.7.4) lists
+      # SLSA_SOURCE_SCS_PROVENANCE without a `since` date, which slsa-verifier
+      # (v0.1.1 and v0.1.2) requires: every revision drops to Source Level 1 and
+      # the release fails. Update by hand once a verifier accepts the new
+      # provenance.
+      - dependency-name: slsa-framework/actions
     groups:
       actions:
         patterns: ['*']
