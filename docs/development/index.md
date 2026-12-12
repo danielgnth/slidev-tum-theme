@@ -50,7 +50,7 @@ Skip them once with `LEFTHOOK=0 git commit …`.
 
 | Workflow | When | |
 |---|---|---|
-| `ci.yml` | PR, push to main | lint, typecheck, test, build; `render` exports the showcase PDF and builds the docs with fresh screenshots; `ci-ok` is the single required check |
+| `ci.yml` | PR, push to main | lint, typecheck, test, build; `render` exports the showcase PDF and builds the docs with fresh screenshots when theme, showcase or docs files change; `ci-ok` is the single required check |
 | `codeql.yml` | PR, push to main, weekly | CodeQL for TypeScript and Actions; the push runs are the baseline for PR results |
 | `security-pr.yml` | PR | dependency review, OSV-Scanner (new vulns), zizmor, gitleaks |
 | `security-nightly.yml` | daily | OSV-Scanner, `pnpm audit`, zizmor (online), gitleaks (full history), OpenSSF Scorecard |
