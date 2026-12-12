@@ -25,6 +25,74 @@ A *protocol* defines format and order of messages.
 
 Leave an empty line after the opening tag when the body is Markdown.
 
+## `<Takeaway>`
+
+A one-line conclusion below a figure or a list, lighter than a `<Block>`. Often revealed on a click:
+
+```md
+<Takeaway v-click>Specialists only **propose**; the orchestrator commits.</Takeaway>
+<Takeaway type="example">All 22 gates opened.</Takeaway>
+```
+
+| Prop | Default | |
+|---|---|---|
+| `type` | `info` | same colours as `<Block>`: `info` \| `alert` \| `example` \| `warning` \| `note` |
+
+## `<SourceLine>`
+
+A small, muted line for the source or provenance of data on the slide. It is pinned to the bottom of the slide body, like footnotes:
+
+```md
+<SourceLine>Census snapshot 2026-10-25 · top 500 packages per registry</SourceLine>
+<SourceLine label>RFC 959</SourceLine>           <!-- "Source: RFC 959" / "Quelle: RFC 959" -->
+<SourceLine label="Data">…</SourceLine>
+```
+
+In `two-cols` and `three-cols`, put it in the `::bottom::` slot.
+
+## `<AiDisclosure>`
+
+Discloses the use of AI tools. Usually you configure it once in [`themeConfig.ai`](configuration.md#ai-disclosure) and the cover and end slides place it; the component shows that configuration on any slide, and its props override it.
+
+```md
+<AiDisclosure />                                   <!-- themeConfig.ai as a card -->
+<AiDisclosure compact />                           <!-- the same as one grey sentence -->
+<AiDisclosure :models="['GitHub Copilot']" :uses="['code']" />
+<AiDisclosure :models="[{ name: 'ChatGPT', icon: '/logos/openai.svg' }]">
+The figures were drawn with the help of
+</AiDisclosure>
+```
+
+| Prop | Default | |
+|---|---|---|
+| `models` | `themeConfig.ai.models` | model names, or `{ name, icon }` |
+| `uses` | `themeConfig.ai.uses` | what AI was used for, see [the list](configuration.md#ai-disclosure) |
+| `text` | generated from `uses` | replaces the sentence; the default slot does too |
+| `title` | "AI disclosure" / "KI-Hinweis" | label of the card |
+| `note` | "Responsibility for all content lies with the authors." | last line of the card, `false` hides it |
+| `author` | | names the authors in the note: "… lies with Max Mustermann." |
+| `compact` | `false` | one small grey sentence instead of the card, with the models in parentheses |
+
+![AI disclosure card](assets/screens/end.png){ .slide }
+
+### Logos
+
+The logo is picked from the model name:
+
+| Logo | Names |
+|---|---|
+| `claude` | Claude, Anthropic |
+| `gemini` | Gemini |
+| `mistral` | Mistral, Mixtral, Codestral, Magistral, Le Chat |
+| `meta` | Llama, Meta |
+| `meta-ai` | Meta AI |
+| `deepseek` | DeepSeek |
+| `github-copilot` | GitHub Copilot |
+| `perplexity` | Perplexity |
+| `qwen` | Qwen |
+
+Other models (ChatGPT and the GPT models, Microsoft Copilot, Grok, …) get a grey monogram, because [Simple Icons](https://simpleicons.org), where the logos come from, has no mark for them. To use an official logo, put it in `public/` and set `icon`: `{ name: ChatGPT, icon: /logos/openai.svg }`. `icon` also takes one of the names above, or `none` for no icon. The logos are trademarks of their owners (see [NOTICE](https://github.com/danielgnth/slidev-tum-theme/blob/main/theme/NOTICE.md)).
+
 ## `<Figure>`
 
 An inline figure with an optional caption, usable in any layout.

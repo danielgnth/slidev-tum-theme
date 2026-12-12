@@ -7,9 +7,9 @@ The npm package contains an agent skill with the complete reference: `node_modul
 ## Guide
 
 - [Getting started](https://danielgnth.github.io/slidev-tum-theme/getting-started/): install, first deck, images, PDF export, fonts
-- [Configuration](https://danielgnth.github.io/slidev-tum-theme/configuration/): headmatter of the title slide, themeConfig options, per-slide header/footer
+- [Configuration](https://danielgnth.github.io/slidev-tum-theme/configuration/): headmatter of the title slide, themeConfig options, per-slide header/footer/kicker/valign, AI disclosure, speaker-note timing
 - [Layouts](https://danielgnth.github.io/slidev-tum-theme/layouts/): cover, default, section, toc, two-cols, three-cols, image, image-left, image-right, image-full, gallery, diagram, fact, statement, quote, center, references, end
-- [Components](https://danielgnth.github.io/slidev-tum-theme/components/): Block, Figure, Caption, Yes, No, Maybe, TumLogo
+- [Components](https://danielgnth.github.io/slidev-tum-theme/components/): Block, Takeaway, SourceLine, AiDisclosure, Figure, Caption, Yes, No, Maybe, TumLogo
 - [Styling](https://danielgnth.github.io/slidev-tum-theme/styling/): TUM palette as UnoCSS utilities, CSS variables, Mermaid colours
 
 ## Optional

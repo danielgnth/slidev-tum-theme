@@ -87,6 +87,10 @@
   font-size: 21px;
 }
 
+.tum-cover__ai {
+  margin-top: 12px;
+}
+
 .tum-frame .tum-cover__venue {
   margin-top: 4px;
   font-size: 15px;
@@ -101,6 +105,25 @@
   width: 46.5%;
   pointer-events: none;
   z-index: 0;
+}
+
+/* end: the heading block is centred, an optional ::bottom:: (e.g. <AiDisclosure>)
+   sits in the bottom-left corner without moving it */
+.tum-layout-end .tum-end {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+}
+
+.tum-end__main {
+  grid-row: 2;
+}
+
+.tum-end__bottom {
+  grid-row: 3;
+  align-self: end;
+  max-width: 100%;
 }
 
 .tum-frame .tum-end h1 {

@@ -5,12 +5,14 @@
 ```text
 theme/                 the npm package slidev-theme-tum (shipped as source, Slidev compiles it)
   layouts/             one .vue file per layout, named as used in `layout:`
-  components/          public: Block, Caption, Figure, TumLogo, Yes, No, Maybe
+  components/          public: Block, Takeaway, SourceLine, AiDisclosure, Caption, Figure, TumLogo, Yes, No, Maybe
                        internal (Tum*): TumFrame, TumHeader, TumFooter, TumFitFigure, TumTower
   composables/         useTum (all deck state in one place), useFitMermaid
-  utils/               pure functions, unit tested: format (dates, footer), i18n, slides (counters)
+  utils/               pure functions, unit tested: format (dates, footer), i18n, slides (counters),
+                       frame (kicker, valign), ai (model logos), timing (speaker notes)
   styles/              tokens.css → frame → typography → tables → figures → components → layouts/*
   setup/mermaid.ts     Mermaid theme
+  setup/preparser.ts   speaker-note timing (off unless themeConfig.timing)
   colors.ts            TUM palette, single source for UnoCSS and Mermaid
   types.ts             TumThemeConfig and prop types
   uno.config.ts        palette as utilities (text-tum-blue, …)
@@ -39,7 +41,7 @@ flowchart LR
   U --> Utils[utils/*]
 ```
 
-- **`TumFrame`** draws the chrome shared by all content layouts: header (`compact` / `full` / none), the body area and the footer. Layouts only fill the body.
+- **`TumFrame`** draws the chrome shared by all content layouts: header (`compact` / `full` / none), kicker, the body area and the footer. Layouts only fill the body.
 - **`useTum`** is the only place that reads Slidev state. It returns the theme config, the labels for the deck language, the footer, and the section and figure numbers of the current slide.
 - **`utils/`** holds the logic as pure functions (no Vue, no Slidev), which keeps it easy to test.
 

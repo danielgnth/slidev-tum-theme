@@ -1,6 +1,6 @@
 import type { SlideLike } from '../theme/utils/slides'
 import { describe, expect, it } from 'vitest'
-import { figureNumber, highlightedSection, listSections, sectionNumber, slideLayout } from '../theme/utils/slides'
+import { figureNumber, highlightedSection, listSections, sectionNumber, sectionTitle, slideLayout } from '../theme/utils/slides'
 
 function slide(no: number, frontmatter: Record<string, any> = {}, title?: string): SlideLike {
   return {
@@ -75,5 +75,16 @@ describe('listSections', () => {
     expect(highlightedSection(sections, 9, 'next')).toBe(10)
     expect(highlightedSection(sections, 10, 'next')).toBeUndefined()
     expect(highlightedSection(sections, 9, 'none')).toBeUndefined()
+  })
+})
+
+describe('sectionTitle', () => {
+  it('is the title of the section a slide belongs to', () => {
+    expect(sectionTitle(deck, 2)).toBeUndefined()
+    expect(sectionTitle(deck, 3)).toBe('Basics')
+    expect(sectionTitle(deck, 5)).toBe('Basics')
+    expect(sectionTitle(deck, 7)).toBe('Hidden')
+    expect(sectionTitle(deck, 9)).toBe('Custom')
+    expect(sectionTitle(deck, 10)).toBeUndefined()
   })
 })

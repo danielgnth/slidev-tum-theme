@@ -44,6 +44,12 @@ export function figureNumber(slides: SlideLike[], page: number) {
   ).length
 }
 
+/** Title of the section `page` belongs to (undefined before the first section) */
+export function sectionTitle(slides: SlideLike[], page: number): string | undefined {
+  const section = slides.findLast(r => r.no <= page && SECTION_LAYOUTS.includes(slideLayout(r) ?? ''))
+  return section && (frontmatter(section).title ?? section.meta?.slide?.title)
+}
+
 export interface SectionEntry {
   /** slide number of the section slide */
   no: number
