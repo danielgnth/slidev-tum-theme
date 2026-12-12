@@ -1,4 +1,5 @@
-/* Styles of the public components: <Yes/> <No/> <Maybe/>, <Block> */
+/* Styles of the public components: <Yes/> <No/> <Maybe/>, <Block>, <Takeaway>,
+   <SourceLine>, <AiDisclosure> */
 
 .tum-mark {
   display: inline-block;
@@ -19,30 +20,38 @@
   color: var(--tum-orange);
 }
 
-.tum-block {
+.tum-block,
+.tum-takeaway {
   --tum-block-c: var(--tum-blue);
   --tum-block-bg: #eaf2fa;
+}
 
+.tum-block {
   margin: 0.6em 0;
   font-size: 0.95em;
 }
 
-.tum-block--alert {
+/* the block types are shared with <Takeaway> */
+.tum-block--alert,
+.tum-takeaway--alert {
   --tum-block-c: var(--tum-red);
   --tum-block-bg: #fbecee;
 }
 
-.tum-block--example {
+.tum-block--example,
+.tum-takeaway--example {
   --tum-block-c: var(--tum-darker-green);
   --tum-block-bg: #f1f6e8;
 }
 
-.tum-block--warning {
+.tum-block--warning,
+.tum-takeaway--warning {
   --tum-block-c: var(--tum-orange);
   --tum-block-bg: #fdf1e8;
 }
 
-.tum-block--note {
+.tum-block--note,
+.tum-takeaway--note {
   --tum-block-c: var(--tum-dark-gray);
   --tum-block-bg: #f2f2f2;
 }
@@ -79,4 +88,140 @@
 
 .tum-block--outline .tum-block__body {
   background: transparent;
+}
+
+/* <Takeaway>: a one-line conclusion, a rule on the left instead of a title bar */
+.tum-takeaway {
+  margin: 0.9em 0 0;
+  padding: 0.55em 0.9em;
+  border-left: 4px solid var(--tum-block-c);
+  background: var(--tum-block-bg);
+  color: color-mix(in sRGB, var(--tum-block-c) 55%, black);
+  font-size: 0.97em;
+  line-height: 1.35;
+}
+
+.tum-takeaway > :first-child {
+  margin-top: 0;
+}
+
+.tum-takeaway > :last-child {
+  margin-bottom: 0;
+}
+
+/* <SourceLine>: pinned to the bottom of the body like the footnotes, also when
+   Markdown wrapped it in a <p> */
+.tum-body > :is(.tum-source, p:has(> .tum-source:only-child)) {
+  margin-top: auto;
+  margin-bottom: 0;
+}
+
+.tum-source {
+  padding-top: 0.4em;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--tum-muted);
+}
+
+.tum-source__label {
+  font-weight: 700;
+  margin-right: 0.35em;
+}
+
+/* <AiDisclosure> */
+.tum-ai--card {
+  --tum-ai-border: color-mix(in sRGB, var(--tum-light-blue) 45%, white);
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: fit-content;
+  max-width: 440px;
+  padding: 10px 14px;
+  background: var(--tum-tint);
+  border: 1px solid var(--tum-ai-border);
+  border-left: 3.5px solid var(--tum-blue);
+  border-radius: 5px;
+  text-align: left;
+}
+
+.tum-ai__title {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tum-blue);
+  line-height: 1;
+}
+
+.tum-frame .tum-ai__text,
+.tum-frame .tum-ai__note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--tum-dark-gray);
+}
+
+.tum-frame .tum-ai__note {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--tum-muted);
+}
+
+.tum-frame ul.tum-ai__models {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 1px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tum-frame li.tum-ai__model {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 3px 9px 3px 7px;
+  background: white;
+  border: 1px solid var(--tum-ai-border);
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--tum-dark-blue);
+}
+
+.tum-frame li.tum-ai__model:not(:has(.tum-ai__icon)) {
+  padding-left: 9px;
+}
+
+.tum-ai__icon {
+  display: block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+/* models without a logo */
+.tum-ai__monogram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--tum-gray);
+  color: white;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* compact: one grey sentence */
+.tum-frame .tum-ai--compact {
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--tum-muted);
 }

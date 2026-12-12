@@ -10,13 +10,21 @@
     date:       2026-07-02 → "July 2nd, 2026" (default: today), or any text
     venue:      "Garching b. München"
     tower:      false to hide the Uhrenturm
+    ai:         card | compact | false: AI disclosure (default: themeConfig.ai.cover);
+                compact is one grey line along the bottom edge, a card replaces
+                the organisation lines below the author
+    org:        false to leave out the chair / school / university lines at the
+                bottom (the header above shows them as well)
   Any markdown in the slide body is rendered below the author.
 -->
 <script setup lang="ts">
+import type { AiPlacement } from '../types'
 import { computed } from 'vue'
+import AiDisclosure from '../components/AiDisclosure.vue'
 import TumFrame from '../components/TumFrame.vue'
 import TumTower from '../components/TumTower.vue'
 import { useTum } from '../composables/useTum'
+import { aiPlacement } from '../utils/ai'
 import { thesisLine as formatThesisLine } from '../utils/i18n'
 
 const props = withDefaults(defineProps<{
@@ -28,13 +36,20 @@ const props = withDefaults(defineProps<{
   date?: string | number | Date
   venue?: string
   tower?: boolean
+  org?: boolean
+  ai?: AiPlacement | true
 }>(), {
   tower: true,
+  org: true,
+  // a default keeps Vue from casting a missing `ai` to false
+  ai: undefined,
 })
 
-const { title, author, t, lang, org, formatDate, frontmatter } = useTum()
+const { title, author, t, lang, org: orgLines, formatDate, frontmatter, theme } = useTum()
 
 const slideTitle = computed(() => frontmatter.title ?? title.value)
+
+const ai = computed(() => aiPlacement(props.ai, theme.value.ai, 'cover'))
 
 const thesisLine = computed(() => formatThesisLine(lang.value, props.thesisType, props.thesis))
 </script>
@@ -73,12 +88,15 @@ const thesisLine = computed(() => formatThesisLine(lang.value, props.thesisType,
           <slot />
         </div>
 
-        <div class="tum-cover__org">
-          <p v-if="org.chair || org.department">
-            {{ org.chair || org.department }}
+        <!-- a card takes the place of the organisation lines, which the header repeats,
+             and leaves out its note to fit -->
+        <AiDisclosure v-if="ai === 'card'" class="tum-cover__ai" :note="false" />
+        <div v-else-if="org" class="tum-cover__org">
+          <p v-if="orgLines.chair || orgLines.department">
+            {{ orgLines.chair || orgLines.department }}
           </p>
-          <p>{{ org.school }}</p>
-          <p>{{ org.university }}</p>
+          <p>{{ orgLines.school }}</p>
+          <p>{{ orgLines.university }}</p>
         </div>
 
         <p class="tum-cover__date" v-html="formatDate(date)" />
@@ -87,5 +105,8 @@ const thesisLine = computed(() => formatThesisLine(lang.value, props.thesisType,
         </p>
       </div>
     </div>
+    <template v-if="ai === 'compact'" #edge>
+      <AiDisclosure compact />
+    </template>
   </TumFrame>
 </template>

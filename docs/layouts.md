@@ -6,7 +6,7 @@ Set a layout in the frontmatter of a slide: `layout: section`. Slides without a 
 |---|---|---|
 | `cover` | title slide | see [Configuration](configuration.md#title-slide) |
 | `default` | `# Title`, optional `## Subtitle`, content | |
-| `section` | section divider, numbered automatically | `variant: blue`, `number: false` |
+| `section` | section divider, numbered automatically | `variant: blue`, `number: false`, `image`, `fit`, `position`, `fade` |
 | `toc` | outline from all `section` slides | `highlight`, `columns`, `numbered`, `heading` |
 | `two-cols` | header + two columns + optional bottom row | `cols`, `gap`, `align` |
 | `two-cols-header` | alias of `two-cols` (Slidev compatibility) | |
@@ -22,9 +22,11 @@ Set a layout in the frontmatter of a slide: `layout: section`. Slides without a 
 | `quote` | quotation | `source` |
 | `center` | anything, centred | |
 | `references` | bibliography in small type | |
-| `end` | "Questions?" + contact | `email`, `web`, `tower` |
+| `end` | "Questions?" + contact | `email`, `web`, `tower`, `ai: card \| compact \| false` |
 
 Captions on `image`, `image-left`, `image-right` and `diagram` are numbered across the deck ("Figure 3: …") unless `themeConfig.figureNumbers` is `false`.
+
+All layouts with a frame accept `header`, `footer`, `kicker` and `valign` (see [Frame options](#frame-options)).
 
 ## Frames
 
@@ -41,7 +43,35 @@ Captions on `image`, `image-left`, `image-right` and `diagram` are numbered acro
 
 ![Content frame](assets/screens/frame.png){ .slide }
 
-A `## …` directly after the title is styled as a frame subtitle. Footnotes (`[^1]`) are placed at the bottom of the frame.
+A `## …` directly after the title is styled as a frame subtitle. Footnotes (`[^1]`) and [`<SourceLine>`](components.md#sourceline) are placed at the bottom of the frame.
+
+### Frame options
+
+```md
+---
+kicker: Evaluation   # small label above the frame title
+valign: center       # centre the content below the title
+---
+
+# Ten times fewer messages
+
+<Figure src="/images/evaluation.svg" height="220px" />
+
+<Takeaway>The gap grows with the number of nodes.</Takeaway>
+
+<SourceLine label>Simulation, 10 runs per size</SourceLine>
+```
+
+![Kicker, centred body and takeaway](assets/screens/takeaway.png){ .slide }
+
+| Frontmatter | | |
+|---|---|---|
+| `kicker` | | small uppercase label above the frame title, e.g. the part of the talk. `false` hides the automatic one |
+| `valign` | `top` | `center`: the content between the title (and subtitle) and the bottom of the slide is centred; footnotes and `<SourceLine>` stay at the bottom. Works on `default`, `two-cols` and `three-cols` (the column row is centred below the title) |
+| `header` | `compact` | `compact` \| `full` \| `false` |
+| `footer` | | `false` hides the footer |
+
+The kicker follows the header: with `compact` it sits in the header row above the title, with `full` between the chair lines and the title, and without a header the title moves down to make room. `themeConfig.kicker: section` shows the title of the current section on every slide that has no `kicker:` of its own (not on `toc`, `cover`, `section` and `end` slides). `themeConfig.valign: center` centres every slide; set `valign: top` on the slides that should start at the top.
 
 ### `two-cols` and `three-cols`
 
@@ -81,6 +111,22 @@ Optional subtitle
 ```
 
 ![Section](assets/screens/section.png){ .slide }
+
+With `image:` (or a `::right::` slot for anything else) the right half shows artwork and the number and title keep to the left half:
+
+```md
+---
+layout: section
+image: /images/topology.svg
+fit: contain         # contain (default) | cover
+position: center     # CSS object-position
+fade: true           # soft edges, for photos and illustrations
+---
+
+# Basics
+```
+
+![Section with artwork](assets/screens/section-art.png){ .slide }
 
 ### `toc`
 
@@ -222,4 +268,16 @@ web: www.tum.de
 
 ![End](assets/screens/end.png){ .slide }
 
-The slide body replaces the default "Questions?" heading.
+The slide body replaces the default "Questions?" heading, which stays centred. With [`themeConfig.ai`](configuration.md#ai-disclosure) the AI disclosure card sits in the bottom-left corner, clear of the Uhrenturm; `ai: compact` on the slide turns it into one grey line along the bottom edge, `ai: false` hides it.
+
+A `::bottom::` slot replaces the card with anything else:
+
+```md
+---
+layout: end
+---
+
+::bottom::
+
+Slides: example.org/talk
+```

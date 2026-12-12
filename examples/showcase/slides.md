@@ -21,6 +21,14 @@ themeConfig:
   # university: Technical University of Munich
   # footer: false               # or a custom string
   # figureNumbers: false
+  # kicker: section             # current section title above every frame title
+  # valign: center              # centre the body below the title on every slide
+  # timing: 20                  # minutes: per slide → time budget in the speaker notes
+  ai:                           # AI disclosure
+    models: [Claude Opus 5.5, Gemini]
+    uses: [layout, visuals, editing]  # layout visuals code editing translation text research analysis content
+    cover: compact              # card | compact | false (default: false)
+    end: card                   # card | compact | false (default: card)
 transition: none
 # slides with a routeAlias are rendered as docs screenshots (scripts/docs-screenshots.js)
 routeAlias: cover
@@ -34,6 +42,8 @@ layout: toc
 
 ---
 layout: section
+image: /images/topology.svg
+routeAlias: section-art
 ---
 
 # Basics
@@ -81,6 +91,22 @@ $$
 A *protocol* defines format and order of messages exchanged between two or more communicating entities.
 
 </Block>
+
+---
+kicker: Basics
+valign: center
+routeAlias: takeaway
+---
+
+# Kicker, centred body, takeaway
+
+- `kicker:` adds a small label above the frame title
+- `valign: center` centres the content below the title
+- `<Takeaway>` states the conclusion in one line, often on a click
+
+<Takeaway v-click>One message per slide, and one line that says it.</Takeaway>
+
+<SourceLine label>Survey of 42 fictional decks, Chair of Imaginary Systems, 2026</SourceLine>
 
 ---
 layout: two-cols
@@ -253,6 +279,7 @@ stateDiagram-v2
 
 ---
 layout: three-cols
+valign: center
 ---
 
 # Three columns

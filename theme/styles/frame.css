@@ -89,6 +89,72 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* one line in place of the footer (TumFrame #edge), e.g. the compact AI disclosure */
+.tum-edge {
+  position: absolute;
+  left: var(--tum-mx);
+  right: var(--tum-mx);
+  bottom: var(--tum-mb);
+  z-index: 2;
+}
+
+.tum-frame .tum-edge > * {
+  margin: 0;
+}
+
 .tum-footer--inverted {
   color: white;
+}
+
+/* kicker: small label above the frame title. compact: in the header row, cap
+   height on the top edge of the logo; full: between the chair lines and the title */
+.tum-kicker {
+  position: absolute;
+  top: calc(var(--tum-mt) - 2px);
+  left: var(--tum-mx);
+  right: calc(var(--tum-mx) + var(--tum-logo-w) + 1.5rem);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--tum-blue);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.tum-frame--header-full .tum-kicker {
+  top: calc(var(--tum-mt) + var(--tum-logo-h) + var(--tum-header-gap) - 15px);
+  right: var(--tum-mx);
+}
+
+/* no header: the body moves down to make room */
+.tum-frame--header-none.tum-frame--kicker .tum-body {
+  top: calc(var(--tum-mt) + 18px);
+}
+
+.tum-frame--inverted .tum-kicker {
+  color: white;
+}
+
+/* valign: center. default: the content between the title (and subtitle) and the
+   bottom of the body is centred, footnotes and <SourceLine> stay pinned below.
+   two-cols / three-cols: the column row is centred below the header. */
+.tum-frame--valign-center.tum-layout-default .tum-body > :is(:first-child:not(h1), h1:first-child + :not(h2), h1:first-child + h2 + *) {
+  margin-top: auto;
+}
+
+.tum-frame--valign-center.tum-layout-default .tum-body > :is(:last-child, :has(+ .tum-source, + p > .tum-source, + .footnotes-sep)):not(.tum-source, p:has(> .tum-source), .footnotes) {
+  margin-bottom: auto;
+}
+
+.tum-frame--valign-center.tum-layout-default .tum-body > :is(.tum-source, p:has(> .tum-source), .footnotes) {
+  margin-top: 0;
+}
+
+.tum-frame--valign-center .tum-cols__header + .tum-cols__grid {
+  align-content: center;
 }

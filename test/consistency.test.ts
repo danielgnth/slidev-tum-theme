@@ -40,6 +40,23 @@ describe('docs', () => {
     expect(read('docs/components.md')).toContain(`<${name}`)
   })
 
+  it('documents every themeConfig option', () => {
+    const types = read('theme/types.ts')
+    const body = types.match(/interface TumThemeConfig \{([\s\S]*?)\n\}/)?.[1] ?? ''
+    const keys = [
+      ...body.matchAll(/^ {2}(\w+)\?:/gm),
+    ].map(m => m[1])
+    expect(keys.length).toBeGreaterThan(10)
+    for (const key of keys)
+      expect(read('docs/configuration.md'), key).toContain(`\`${key}\``)
+  })
+
+  it('lists every public component in the agent skill', () => {
+    const skill = read('theme/skills/slidev-tum/SKILL.md')
+    for (const name of components)
+      expect(skill, name).toContain(`<${name}`)
+  })
+
   it('lists every layout in the agent skill', () => {
     const skill = read('theme/skills/slidev-tum/SKILL.md')
     for (const name of layouts.filter(n => n !== 'two-cols-header'))

@@ -4,7 +4,7 @@ import { useSlideContext } from '@slidev/client'
 import { computed } from 'vue'
 import { footerHtml, formatDate as formatDateFor } from '../utils/format'
 import { labels, resolveLang } from '../utils/i18n'
-import { figureNumber as countFigures, sectionNumber as countSections } from '../utils/slides'
+import { figureNumber as countFigures, sectionNumber as countSections, sectionTitle as findSectionTitle } from '../utils/slides'
 
 /** Everything the layouts and components need from Slidev, in one place */
 export function useTum() {
@@ -36,6 +36,9 @@ export function useTum() {
   /** 1-based number of the section this slide belongs to (0 before the first section) */
   const sectionNumber = computed(() => countSections(slides.value, $page.value))
 
+  /** Title of the section this slide belongs to (for the automatic kicker) */
+  const sectionTitle = computed(() => findSectionTitle(slides.value, $page.value))
+
   /** Figure number for this slide's caption, `undefined` when numbering is off */
   const figureNumber = computed(() =>
     theme.value.figureNumbers === false
@@ -61,6 +64,7 @@ export function useTum() {
     footerText,
     slides,
     sectionNumber,
+    sectionTitle,
     figureNumber,
     formatDate,
   }

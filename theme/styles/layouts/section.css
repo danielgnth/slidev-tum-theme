@@ -39,6 +39,42 @@
   margin: 0.4em 0 0;
 }
 
+/* artwork on the right half: number and title keep to the left */
+.tum-section--art .tum-section {
+  max-width: 48%;
+  position: relative;
+  z-index: 1;
+}
+
+.tum-section__art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 48%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* compact header: start below the logo */
+.tum-frame--header-compact .tum-section__art {
+  top: calc(var(--tum-logo-h) + var(--tum-header-gap));
+}
+
+.tum-section__art > img {
+  width: 100%;
+  height: 100%;
+}
+
+.tum-section__art--fade {
+  mask-image:
+    linear-gradient(to right, transparent, black 10%, black 90%, transparent),
+    linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
+  mask-composite: intersect;
+}
+
 .tum-section--blue {
   background: var(--tum-blue);
 }

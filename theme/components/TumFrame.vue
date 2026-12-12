@@ -3,10 +3,15 @@
   Frontmatter on any slide:
     header: compact | full | false   (overrides themeConfig.header)
     footer: false                    (hide footer on this slide)
+    kicker: Results                  small label above the frame title, false to hide
+    valign: center | top             (overrides themeConfig.valign)
+  Slot #edge: one line along the bottom edge, where the footer is (cover and end
+  use it for the compact AI disclosure).
 -->
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTum } from '../composables/useTum'
+import { resolveKicker, resolveValign } from '../utils/frame'
 import TumFooter from './TumFooter.vue'
 import TumHeader from './TumHeader.vue'
 
@@ -18,7 +23,7 @@ const props = defineProps<{
   forceHeader?: 'full' | 'compact' | 'none'
 }>()
 
-const { theme, frontmatter } = useTum()
+const { theme, frontmatter, sectionTitle } = useTum()
 
 const headerMode = computed(() => {
   if (props.forceHeader)
@@ -34,6 +39,9 @@ const headerMode = computed(() => {
 const showFooter = computed(() =>
   !props.noFooter && frontmatter.footer !== false && theme.value.footer !== false,
 )
+
+const kicker = computed(() => resolveKicker(frontmatter.kicker, theme.value, sectionTitle.value, props.layoutName))
+const valign = computed(() => resolveValign(frontmatter.valign, theme.value))
 </script>
 
 <template>
@@ -42,14 +50,21 @@ const showFooter = computed(() =>
     :class="[
       layoutName && `tum-layout-${layoutName}`,
       `tum-frame--header-${headerMode}`,
-      { 'tum-frame--inverted': inverted, 'tum-frame--no-footer': !showFooter },
+      `tum-frame--valign-${valign}`,
+      { 'tum-frame--inverted': inverted, 'tum-frame--no-footer': !showFooter, 'tum-frame--kicker': kicker },
     ]"
   >
     <slot name="background" />
     <TumHeader v-if="headerMode !== 'none'" :mode="headerMode" :inverted="inverted" />
+    <div v-if="kicker" class="tum-kicker">
+      {{ kicker }}
+    </div>
     <div class="tum-body">
       <slot />
     </div>
     <TumFooter v-if="showFooter" :inverted="inverted" />
+    <div v-if="$slots.edge" class="tum-edge">
+      <slot name="edge" />
+    </div>
   </div>
 </template>
