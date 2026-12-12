@@ -13,6 +13,44 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      render: ${{ steps.filter.outputs.render }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: filter
+        name: Check if render-relevant paths changed
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha || github.sha }}
+        run: |
+          pattern='^(theme/|examples/showcase/|docs/|zensical\.toml$|scripts/docs-screenshots\.js$)'
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ] \
+            || ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null \
+            || ! git cat-file -e "${HEAD_SHA}^{commit}" 2>/dev/null; then
+            echo "render=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            files=$(git diff --name-only "${BASE_SHA}...${HEAD_SHA}")
+          else
+            files=$(git diff --name-only "${BASE_SHA}..${HEAD_SHA}")
+          fi
+          echo "Changed files:"
+          echo "$files"
+          if grep -qE "$pattern" <<< "$files"; then
+            echo "render=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "render=false" >> "$GITHUB_OUTPUT"
+          fi
+
   lint:
     runs-on: ubuntu-latest
     permissions:
@@ -83,6 +121,8 @@ jobs:
   render:
     # renders every slide in Chromium (PDF export and docs screenshots): catches
     # runtime errors the build cannot see, then builds the docs with the fresh screenshots
+    needs: changes
+    if: needs.changes.outputs.render == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -107,14 +147,22 @@ jobs:
   # single required status check for branch protection
   ci-ok:
     if: always()
-    needs: [lint, typecheck, test, build, render]
+    needs: [changes, lint, typecheck, test, build, render]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
       - name: All jobs passed
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          REQUIRED: ${{ needs.changes.result }} ${{ needs.lint.result }} ${{ needs.typecheck.result }} ${{ needs.test.result }} ${{ needs.build.result }}
+          RENDER: ${{ needs.render.result }}
         run: |
-          for r in $RESULTS; do
-            if [ "$r" != "success" ]; then echo "::error::a required job did not succeed ($RESULTS)"; exit 1; fi
+          for r in $REQUIRED; do
+            if [ "$r" != "success" ]; then
+              echo "::error::a required job did not succeed (required: $REQUIRED, render: $RENDER)"
+              exit 1
+            fi
           done
+          if [ "$RENDER" != "success" ] && [ "$RENDER" != "skipped" ]; then
+            echo "::error::render job did not succeed ($RENDER)"
+            exit 1
+          fi

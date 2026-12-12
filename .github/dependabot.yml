@@ -11,14 +11,9 @@ updates:
       - dependency-name: lefthook
         versions: [2.2.2]
     groups:
-      slidev:
-        patterns: ['@slidev/*', playwright-chromium]
-      lint:
-        patterns: ['eslint*', '@antfu/eslint-config', 'stylelint*']
-      release:
-        patterns: [release-it, '@release-it/*', 'conventional-changelog-*']
-      test:
-        patterns: [vitest, '@vue/test-utils', happy-dom]
+      npm:
+        patterns: ['*']
+        update-types: [minor, patch]
     commit-message:
       prefix: build
       include: scope
