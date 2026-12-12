@@ -21,7 +21,7 @@ pre-commit:
 commit-msg:
   jobs:
     - name: conventional commit
-      run: node scripts/check-commit-msg.js {1}
+      run: node scripts/check-commit-msg.js "{1}"
 
 pre-push:
   parallel: true
