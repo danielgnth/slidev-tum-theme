@@ -58,6 +58,8 @@ Runs the whole release workflow on the current `main` with a throwaway version (
 
 The workflow refuses tags that are not on `main`, and verifies the source level of the tagged commit and the build provenance of the exact tarball **before** `npm publish`, so an unverified artifact never reaches the registry.
 
+The `slsa-framework/actions` refs are pinned to v0.2.0 and Dependabot ignores them: from v0.2.2 the source provenance lists `SLSA_SOURCE_SCS_PROVENANCE` without the `since` date that `slsa-verifier` requires, so every revision drops to Source Level 1. Update all of them together, by hand, once a verifier release accepts the new provenance (a test keeps them on one release). The build provenance check pins no signer: the verifier's builder registry binds `attest_actions.yml` at any ref as the observer of `release.yml`, so it keeps working across updates.
+
 ## Verifying a release
 
 ```bash
@@ -67,8 +69,9 @@ npm audit signatures
 # SLSA build provenance of the tarball
 gh release download v1.2.3 -R danielgnth/slidev-tum-theme
 slsa-verifier build attestations.intoto.jsonl slidev-theme-tum-1.2.3.tgz \
-  --param expected_source=github.com/danielgnth/slidev-tum-theme \
-  --param trusted_builders=https://github.com/danielgnth/slidev-tum-theme/.github/workflows/release.yml \
+  --param expected_source:github.com/danielgnth/slidev-tum-theme \
+  --param expected_tag:v1.2.3 \
+  --param 'trusted_builders:[https://github.com/danielgnth/slidev-tum-theme/.github/workflows/release.yml]' \
   --require-signatures --level 3
 
 # SLSA source level of the tagged commit (the attestations live in its git note)
@@ -80,7 +83,7 @@ slsa-verifier source source.intoto.jsonl "$commit" \
   --expected-branch refs/heads/main --official
 ```
 
-[slsa-verifier](https://github.com/slsa-framework/verifier) can be installed from its releases or with the `slsa-framework/actions/install/verifier` action.
+This is the new [slsa-verifier](https://github.com/slsa-framework/verifier) (`build` / `source` subcommands, `--param name:value`), not the retired `slsa-framework/slsa-verifier` with `verify-artifact`. Install it from its releases or with the `slsa-framework/actions/install/verifier` action, which checks the binary against its own provenance.
 
 ## One-time setup
 

@@ -80,3 +80,23 @@ describe('package', () => {
     expect(existsSync(join(root, pkg.repository.directory, 'package.json'))).toBe(true)
   })
 })
+
+describe('workflows', () => {
+  // the source provenance (slsa-source.yml) and its verification (release.yml) must come
+  // from the same slsa-framework/actions release, see docs/development/releasing.md
+  it('pins every slsa-framework/actions ref to the same release', () => {
+    const shas = new Set(['release.yml', 'slsa-source.yml'].flatMap(f =>
+      [
+        ...read(`.github/workflows/${f}`).matchAll(/uses: slsa-framework\/actions\/\S+@([0-9a-f]{40})/g),
+      ].map(m => m[1]),
+    ))
+    expect([...shas]).toHaveLength(1)
+  })
+
+  it('verifies the build provenance without a pinned signer', () => {
+    // the verifier's builder registry binds attest_actions.yml at any ref
+    const release = read('.github/workflows/release.yml')
+    expect(release).toContain('require-signatures: true')
+    expect(release).not.toMatch(/^\s*signer:/m)
+  })
+})
